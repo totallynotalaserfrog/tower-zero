@@ -1,0 +1,388 @@
+<!-- ... existing code ... -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TOWER ZERO v11.0 — Living World & Menagerie Edition</title>
+  <style>
+<!-- ... existing code ... -->
+  <!-- Top Compact Glass Bar -->
+  <header id="topbar" class="glass">
+    <div class="grp">
+      <div class="brand">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M12 2L4 22h16L12 2zM12 8v14M8 15h8"/></svg>
+        TOWER ZERO <span class="vbadge">v11.0</span>
+      </div>
+      <button class="tbtn" id="btn-up" title="Floor Up (ArrowUp)">▲</button>
+      <span class="pill gold" id="hud-floor">L · Grand Lobby</span>
+      <button class="tbtn" id="btn-dn" title="Floor Down (ArrowDown)">▼</button>
+    </div>
+    <div class="grp">
+      <span class="pill" id="hud-fps">60 FPS</span>
+      <span class="pill gold" id="hud-coins">◈ 250</span>
+      <span class="pill" id="hud-pet" title="Companion Pet (Click to open Dex)" style="cursor:pointer;">🐾 Pip</span>
+      <span class="pill" id="hud-frags" title="Lore Fragments">✦ 0/7</span>
+      <span class="pill" id="hud-badges">0/150</span>
+    </div>
+    <div class="grp">
+      <button class="tbtn cyan" data-open="dex" title="Critter Dex & Pet Sanctuary [A]">Dex [A]</button>
+      <button class="tbtn ok" id="btn-treat" title="Toss Treat [F]">Treat [F]</button>
+      <button class="tbtn uv" id="btn-uv" title="UV Blacklight Scanner [V]">UV [V]</button>
+      <button class="tbtn" data-open="lore" title="Lore Codex & Cipher Lab [L]">Lore [L]</button>
+      <button class="tbtn" data-open="updates" title="250 Update Hub [U]">Updates [U]</button>
+      <button class="tbtn" data-open="passport" title="150 Passport Badges [B]">Passport [B]</button>
+      <button class="tbtn" id="btn-theme" title="Cycle Theme [T]">Theme [T]</button>
+      <button class="tbtn" id="btn-hud" title="Telemetry & Quality [W]">HUD</button>
+      <button class="tbtn" id="btn-zen" title="Zen Mode [Z]">Zen</button>
+      <button class="tbtn" id="btn-photo" title="Photo Mode PNG [P]">Photo</button>
+      <button class="tbtn" data-open="cmd" title="Command Palette [Ctrl+K]">⌘K</button>
+    </div>
+  </header>
+
+<!-- ... existing code ... -->
+  /* ===== CORE DATA: 25 PLAYABLE FLOORS + SECRET 00 ===== */
+<!-- ... existing code ... -->
+  /* ===== v11.0: COMPANION PETS & 50+ LIVING ANIMALS ===== */
+  const PETS = [
+    { id:'cloud_fox', name:'Cloud-Fox', col:'#f8fafc', acc:'#38e8ff', sfx:'chirp', desc:'Winged floating tail & fluffy ears.' },
+    { id:'calico_cat', name:'Calico Café Cat', col:'#fef3c7', acc:'#f97316', sfx:'meow', desc:'Loves espresso foam & warm sunbeams.' },
+    { id:'cyber_shiba', name:'Cyber-Shiba Inu', col:'#f59e0b', acc:'#d946ef', sfx:'bark', desc:'Wears a glowing neon bandana.' },
+    { id:'sea_otter', name:'Baby Sea Otter', col:'#78350f', acc:'#38e8ff', sfx:'splash', desc:'Floats happily holding a shiny pebble.' },
+    { id:'snowy_owl', name:'Golden Snowy Owl', col:'#f8fafc', acc:'#d4af37', sfx:'hoot', desc:'Silent wings & starry eyes.' },
+    { id:'brass_dragon', name:'Pocket Brass Dragon', col:'#d4af37', acc:'#fb7185', sfx:'dragon', desc:'Puffs tiny golden sparks.' },
+    { id:'band_husky', name:'Marching Band Husky', col:'#cbd5e1', acc:'#e11d48', sfx:'bark', desc:'Wears a tiny shako hat & marches to BPM!' },
+    { id:'yuzu_capy', name:'Chill Yuzu Capybara', col:'#a16207', acc:'#facc15', sfx:'purr', desc:'Unbothered. Hydrated. Yuzu balanced.' }
+  ];
+
+  const FLOOR_ANIMALS = {
+    'L':  [{id:'tux_cat',n:'Tuxedo Cat',t:'cat',c:'#1e293b',a:'#f8fafc',sfx:'meow'},{id:'gold_finch',n:'Golden Finch',t:'bird',c:'#facc15',a:'#fef08a',sfx:'chirp'},{id:'fount_koi',n:'Fountain Koi',t:'fish',c:'#f97316',a:'#fef3c7',sfx:'splash'}],
+    'B3': [{id:'manta',n:'Biolum Manta Ray',t:'fish',c:'#0284c7',a:'#38e8ff',sfx:'whale'},{id:'sea_turtle',n:'Sea Turtle',t:'turtle',c:'#10b981',a:'#34d399',sfx:'splash'},{id:'reef_shark',n:'Reef Shark',t:'fish',c:'#64748b',a:'#cbd5e1',sfx:'splash'},{id:'jelly',n:'Glowing Jellyfish',t:'jelly',c:'#a78bfa',a:'#38e8ff',sfx:'chime'}],
+    'B2': [{id:'barn_owl',n:'Barn Owl',t:'owl',c:'#f8fafc',a:'#d4af37',sfx:'hoot'},{id:'ferret',n:'Tunnel Ferret',t:'mammal',c:'#a16207',a:'#fef3c7',sfx:'chirp'},{id:'jewel_beetle',n:'Jewel Beetle',t:'bug',c:'#10b981',a:'#fbbf24',sfx:'chime'}],
+    'B1': [{id:'boiler_cat',n:'Ginger Boiler Cat',t:'cat',c:'#ea580c',a:'#fef08a',sfx:'purr'},{id:'clock_mouse',n:'Clockwork Mouse',t:'mammal',c:'#94a3b8',a:'#d4af37',sfx:'chirp'},{id:'salamander',n:'Warm Salamander',t:'frog',c:'#f97316',a:'#fde047',sfx:'ribbit'}],
+    '01': [{id:'capy_diner',n:'Yuzu Capybara',t:'mammal',c:'#a16207',a:'#facc15',sfx:'purr'},{id:'calico_diner',n:'Calico Café Cat',t:'cat',c:'#fef3c7',a:'#ea580c',sfx:'meow'},{id:'sparrow',n:'Window Sparrow',t:'bird',c:'#92400e',a:'#fef3c7',sfx:'chirp'}],
+    '02': [{id:'guard_dog',n:'Guard Dachshund',t:'dog',c:'#78350f',a:'#d4af37',sfx:'bark'},{id:'moth',n:'Spotlight Moth',t:'bird',c:'#fef3c7',a:'#a78bfa',sfx:'chime'},{id:'scarab',n:'Scarab Beetle',t:'bug',c:'#38e8ff',a:'#d4af37',sfx:'chime'}],
+    '03': [{id:'sky_whale',n:'Sky-Whale',t:'fish',c:'#0284c7',a:'#38e8ff',sfx:'whale'},{id:'phoenix',n:'Soaring Phoenix',t:'bird',c:'#f97316',a:'#fde047',sfx:'eagle'},{id:'luma_fly',n:'Luma Butterfly',t:'bug',c:'#38e8ff',a:'#f472b6',sfx:'chime'},{id:'sky_sheep',n:'Fluffy Sky-Sheep',t:'mammal',c:'#f8fafc',a:'#bae6fd',sfx:'chirp'}],
+    '04': [{id:'tree_frog',n:'Tree Frog',t:'frog',c:'#22c55e',a:'#fde047',sfx:'ribbit'},{id:'humming',n:'Emerald Hummingbird',t:'bird',c:'#10b981',a:'#38e8ff',sfx:'chirp'},{id:'monarch',n:'Monarch Butterfly',t:'bug',c:'#f97316',a:'#111827',sfx:'chime'},{id:'chameleon',n:'Chameleon',t:'frog',c:'#a855f7',a:'#34d399',sfx:'ribbit'}],
+    '05': [{id:'tac_raven',n:'Tactical Raven',t:'bird',c:'#0f172a',a:'#38e8ff',sfx:'eagle'},{id:'cyber_ferret',n:'Duct Cyber-Ferret',t:'mammal',c:'#334155',a:'#38e8ff',sfx:'chirp'},{id:'raccoon',n:'Window Raccoon',t:'mammal',c:'#64748b',a:'#0f172a',sfx:'purr'}],
+    '06': [{id:'slime',n:'Pixel Slime',t:'jelly',c:'#34d399',a:'#bbf7d0',sfx:'ribbit'},{id:'hamster',n:'Neon Hamster',t:'mammal',c:'#f59e0b',a:'#d946ef',sfx:'chirp'},{id:'arc_shiba',n:'Arcade Shiba',t:'dog',c:'#f59e0b',a:'#38e8ff',sfx:'bark'}],
+    '07': [{id:'snow_owl',n:'Snowy Owl',t:'owl',c:'#f8fafc',a:'#38e8ff',sfx:'hoot'},{id:'firefly',n:'Stardust Firefly',t:'bug',c:'#fde047',a:'#ffffff',sfx:'chime'},{id:'moon_rabbit',n:'Lunar White Rabbit',t:'mammal',c:'#f1f5f9',a:'#a78bfa',sfx:'chirp'}],
+    '08': [{id:'cheetah',n:'Turbo Cheetah',t:'cat',c:'#f59e0b',a:'#111827',sfx:'meow'},{id:'robo_duck',n:'Robo-Duck',t:'duck',c:'#38e8ff',a:'#facc15',sfx:'quack'}],
+    '09': [{id:'pigeon',n:'City Pigeon',t:'bird',c:'#94a3b8',a:'#34d399',sfx:'chirp'},{id:'falcon',n:'Peregrine Falcon',t:'bird',c:'#475569',a:'#f8fafc',sfx:'eagle'},{id:'roof_cat',n:'Rooftop Black Cat',t:'cat',c:'#0f172a',a:'#fde047',sfx:'meow'}],
+    '10': [{id:'marching_husky',n:'Marching Husky',t:'dog',c:'#cbd5e1',a:'#e11d48',sfx:'bark'},{id:'trumpet_parrot',n:'Trumpet Parrot',t:'bird',c:'#e11d48',a:'#facc15',sfx:'chirp'},{id:'chinchilla',n:'Percussion Chinchilla',t:'mammal',c:'#94a3b8',a:'#f8fafc',sfx:'chirp'}],
+    '11': [{id:'dj_cockatoo',n:'DJ Cockatoo',t:'bird',c:'#f8fafc',a:'#facc15',sfx:'chirp'},{id:'bulldog',n:'Stage Bulldog',t:'dog',c:'#a16207',a:'#f8fafc',sfx:'bark'},{id:'neon_fly',n:'Neon Fireflies',t:'bug',c:'#d946ef',a:'#38e8ff',sfx:'chime'}],
+    '12': [{id:'c_shiba',n:'Cyber-Shiba Inu',t:'dog',c:'#f59e0b',a:'#d946ef',sfx:'bark'},{id:'stray_cat',n:'Stray Tuxedo Cat',t:'cat',c:'#1e293b',a:'#f8fafc',sfx:'meow'},{id:'holo_koi',n:'Holo-Koi',t:'fish',c:'#38e8ff',a:'#f472b6',sfx:'chime'}],
+    '13': [{id:'lib_owl',n:'Library Barn Owl',t:'owl',c:'#fef3c7',a:'#92400e',sfx:'hoot'},{id:'book_fox',n:'Bookworm Fox',t:'mammal',c:'#ea580c',a:'#fef3c7',sfx:'chirp'},{id:'beluga',n:'Swimming Beluga',t:'fish',c:'#f1f5f9',a:'#bae6fd',sfx:'whale'}],
+    '14': [{id:'brass_drg',n:'Baby Brass Dragon',t:'dragon',c:'#d4af37',a:'#f97316',sfx:'dragon'},{id:'albatross',n:'Circling Albatross',t:'bird',c:'#f8fafc',a:'#64748b',sfx:'eagle'},{id:'cargo_pony',n:'Cargo Pony',t:'mammal',c:'#78350f',a:'#fef3c7',sfx:'bark'}],
+    '15': [{id:'zen_koi',n:'Painted Koi',t:'fish',c:'#f97316',a:'#ffffff',sfx:'splash'},{id:'crane',n:'White Crane',t:'bird',c:'#f8fafc',a:'#ef4444',sfx:'eagle'},{id:'spirit_deer',n:'Spirit Deer',t:'mammal',c:'#67e8f9',a:'#ffffff',sfx:'chime'}],
+    '16': [{id:'astro_cat',n:'Zero-G Astro-Cat',t:'cat',c:'#f8fafc',a:'#38e8ff',sfx:'meow'},{id:'ham_ball',n:'Orbiting Hamster',t:'mammal',c:'#f59e0b',a:'#38e8ff',sfx:'chirp'},{id:'drone',n:'Mini Drone',t:'bug',c:'#94a3b8',a:'#38e8ff',sfx:'chime'}],
+    '17': [{id:'phan_cat',n:'Phantom Black Cat',t:'cat',c:'#09090b',a:'#10b981',sfx:'meow'},{id:'bat',n:'Vampire Bat',t:'bird',c:'#1e1b4b',a:'#a78bfa',sfx:'chirp'},{id:'ghost_corgi',n:'Spectral Corgi',t:'dog',c:'#e2e8f0',a:'#38e8ff',sfx:'bark'}],
+    '18': [{id:'trav_dog',n:'Traveler Retriever',t:'dog',c:'#eab308',a:'#78350f',sfx:'bark'},{id:'st_sparrow',n:'Station Sparrow',t:'bird',c:'#92400e',a:'#f8fafc',sfx:'chirp'},{id:'bot_pup',n:'Guide-Bot Pup',t:'dog',c:'#cbd5e1',a:'#38e8ff',sfx:'chime'}],
+    '19': [{id:'flamingo',n:'Pink Flamingo',t:'bird',c:'#ec4899',a:'#fbcfe8',sfx:'quack'},{id:'dolphin',n:'Bottlenose Dolphin',t:'fish',c:'#64748b',a:'#e2e8f0',sfx:'splash'},{id:'seagull',n:'Beach Seagull',t:'bird',c:'#f8fafc',a:'#94a3b8',sfx:'eagle'}],
+    '20': [{id:'k9_dog',n:'Robo-Dog K-9',t:'dog',c:'#475569',a:'#ef4444',sfx:'bark'},{id:'pelican',n:'Dock Pelican',t:'bird',c:'#f1f5f9',a:'#f59e0b',sfx:'quack'},{id:'spider_drn',n:'Spider-Drone',t:'bug',c:'#1e293b',a:'#eab308',sfx:'chime'}],
+    '77': [{id:'peacock',n:'Royal Golden Peacock',t:'peacock',c:'#0284c7',a:'#d4af37',sfx:'peacock'},{id:'pom',n:'Fluffy Pomeranian',t:'dog',c:'#fef3c7',a:'#f59e0b',sfx:'bark'},{id:'eagle',n:'Golden Eagle',t:'bird',c:'#78350f',a:'#fbbf24',sfx:'eagle'},{id:'float_duck',n:'Pool Flamingo Duck',t:'duck',c:'#f472b6',a:'#fde047',sfx:'quack'}],
+    '00': [{id:'q_fox',n:'Quantum Starlight Fox',t:'mammal',c:'#38e8ff',a:'#fbbf24',sfx:'chime'},{id:'ori_crane',n:'Origami Crane',t:'bird',c:'#fef08a',a:'#ffffff',sfx:'chime'},{id:'cos_jelly',n:'Cosmic Jellyfish',t:'jelly',c:'#a78bfa',a:'#fbbf24',sfx:'whale'}]
+  };
+
+  /* ===== STATE ===== */
+  const defaultState = () => ({
+    floor:'L', coins:250, visited:['L'], badges:[], postcards:[],
+    theme:'brass', quality:'ultra', frags:[], secret00:false,
+    phMood:'midnight', phRelics:[], phYachtOut:false,
+    skyMode:'aurora', foxName:'Pip', islandsVisited:['citadel'],
+    instPlayed:[], burgers:0, triedUpdates:[], bookmarks:[],
+    mechSteps:{ cool:false, ign:false, vis:false, thr:false },
+    magBoots:true, asteroidsHit:0,
+    petId:'cloud_fox', petName:'Pip', petXP:0, petLvl:1, discoveredCritters:[]
+  });
+<!-- ... existing code ... -->
+  let uvMode = false;
+  let ripples = [], fireworks = [], shockwaves = [], hearts = [], treats = [];
+  let activeCritters = [], hoveredCritter = null;
+  let backdropCanvas = document.createElement('canvas');
+  let backdropCtx = backdropCanvas.getContext('2d');
+  let cachedKey = '';
+  let yachtX = -180, yachtTargetX = -180;
+<!-- ... existing code ... -->
+  function unlockFrag(num) {
+<!-- ... existing code ... -->
+  }
+  function addHeart(x, y, col='#fb7185') {
+    for (let i=0;i<5;i++) {
+      hearts.push({ x:x+rnd(-14,14), y:y+rnd(-10,6), vy:rnd(-32,-64), life:1, col, s:rnd(8,13) });
+    }
+  }
+  function spawnFloorCritters(fl) {
+    const list = FLOOR_ANIMALS[fl] || [];
+    activeCritters = list.map((def, i) => ({
+      ...def,
+      x: rnd(0.22, 0.78) * W, y: rnd(0.32, 0.74) * H,
+      vx: rnd(-32, 32), vy: rnd(-14, 14),
+      bob: rnd(0, 6.28), bounce: 0, fan: 0, dir: 1, blink: rnd(0, 4)
+    }));
+    const petDef = PETS.find(p => p.id === state.petId) || PETS[0];
+    activeCritters.push({
+      id:'__pet__', n: state.petName || petDef.name, t: petDef.id==='snowy_owl'?'owl':petDef.id==='brass_dragon'?'dragon':petDef.id==='sea_otter'?'fish':petDef.id==='calico_cat'?'cat':(petDef.id==='cyber_shiba'||petDef.id==='band_husky')?'dog':'mammal',
+      c: petDef.col, a: petDef.acc, sfx: petDef.sfx, isPet: true,
+      x: W*0.48, y: H*0.62, vx: 0, vy: 0, bob: 0, bounce: 0, fan: 0, dir: 1, blink: 1
+    });
+  }
+  function drawCritter(c, t) {
+    const sc = c.isPet ? 1.18 : 1;
+    const by = Math.sin(t*0.004 + c.bob)*4 - c.bounce*18;
+    ctx.save();
+    ctx.translate(c.x, c.y + by);
+    if (hoveredCritter === c) {
+      ctx.strokeStyle = c.isPet ? '#38e8ff' : '#fde047'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(0, 0, 28*sc, 0, Math.PI*2); ctx.stroke();
+    }
+    ctx.scale(c.dir * sc, sc);
+    // Soft shadow
+    ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.beginPath(); ctx.ellipse(0, 18 - by*0.4, 16, 5, 0, 0, Math.PI*2); ctx.fill();
+
+    if (c.t === 'peacock') {
+      const fanOpen = 0.45 + 0.55 * (c.fan > 0 ? 1 : 0.25 + 0.1*Math.sin(t*0.002));
+      for (let i=-4; i<=4; i++) {
+        const ang = -Math.PI/2 + i*0.26*fanOpen;
+        ctx.strokeStyle='#10b981'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(0,2); ctx.lineTo(Math.cos(ang)*36, 2+Math.sin(ang)*36); ctx.stroke();
+        ctx.fillStyle='#d4af37'; ctx.beginPath(); ctx.arc(Math.cos(ang)*36, 2+Math.sin(ang)*36, 4.5, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle='#38e8ff'; ctx.beginPath(); ctx.arc(Math.cos(ang)*36, 2+Math.sin(ang)*36, 2.2, 0, Math.PI*2); ctx.fill();
+      }
+      ctx.fillStyle=c.c; ctx.beginPath(); ctx.ellipse(0,4,13,10,0,0,Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(10,-8,7,0,Math.PI*2); ctx.fill();
+    } else if (c.t === 'bird' || c.t === 'owl') {
+      const flap = Math.sin(t*0.015 + c.bob)*10;
+      ctx.fillStyle=c.a; ctx.beginPath(); ctx.moveTo(-6,0); ctx.lineTo(-18,-10+flap); ctx.lineTo(-2,-6); ctx.fill();
+      ctx.fillStyle=c.c; ctx.beginPath(); ctx.ellipse(0,0,14,10,0,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle='#f59e0b'; ctx.beginPath(); ctx.moveTo(12,-2); ctx.lineTo(20,1); ctx.lineTo(12,4); ctx.fill();
+    } else if (c.t === 'fish') {
+      const wag = Math.sin(t*0.012 + c.bob)*6;
+      ctx.fillStyle=c.a; ctx.beginPath(); ctx.moveTo(-14,0); ctx.lineTo(-25,-8+wag); ctx.lineTo(-25,8+wag); ctx.fill();
+      ctx.fillStyle=c.c; ctx.beginPath(); ctx.ellipse(0,0,16,9,0,0,Math.PI*2); ctx.fill();
+    } else if (c.t === 'jelly') {
+      ctx.fillStyle=c.c; ctx.beginPath(); ctx.arc(0,-2,13,Math.PI,0); ctx.fill();
+      ctx.strokeStyle=c.a; ctx.lineWidth=2;
+      for(let i=-2;i<=2;i++){ ctx.beginPath(); ctx.moveTo(i*5,-2); ctx.quadraticCurveTo(i*5+Math.sin(t*0.008+i)*5,10,i*5,20); ctx.stroke(); }
+    } else {
+      // Cat / Dog / Mammal / Dragon / Frog
+      ctx.fillStyle=c.c; ctx.beginPath(); ctx.ellipse(0,4,15,11,0,0,Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(9,-6,9.5,0,Math.PI*2); ctx.fill();
+      // Ears
+      ctx.fillStyle=c.a; ctx.beginPath(); ctx.moveTo(4,-13); ctx.lineTo(6,-22); ctx.lineTo(11,-14); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(12,-13); ctx.lineTo(16,-21); ctx.lineTo(18,-12); ctx.fill();
+      // Wagging tail
+      ctx.strokeStyle=c.a; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(-14,4); ctx.quadraticCurveTo(-22, -4+Math.sin(t*0.012+c.bob)*6, -20, -10); ctx.stroke();
+    }
+    // Blinking Eye
+    const blinking = Math.sin(t*0.002 + c.blink) > 0.96;
+    ctx.fillStyle='#0f172a';
+    if (!blinking) { ctx.beginPath(); ctx.arc(12,-7,2,0,Math.PI*2); ctx.fill(); }
+    else { ctx.fillRect(10,-7,4,1.2); }
+    ctx.restore();
+
+    if (hoveredCritter === c) {
+      ctx.save(); ctx.font='bold 11px system-ui'; ctx.textAlign='center';
+      ctx.fillStyle='rgba(8,12,20,0.85)'; ctx.fillRect(c.x-54, c.y-46, 108, 19);
+      ctx.fillStyle=c.isPet?'#38e8ff':'#fef08a'; ctx.fillText(c.isPet?`★ ${c.n}`:c.n, c.x, c.y-33);
+      ctx.restore();
+    }
+  }
+<!-- ... existing code ... -->
+    tone(f, dur=.24, type='sine', vol=.11, bus='lead') {
+<!-- ... existing code ... -->
+    },
+    animalSFX(kind) {
+      if (kind==='meow') { this.tone(540,.14,'triangle',.11); setTimeout(()=>this.tone(720,.16,'triangle',.09),90); }
+      else if (kind==='bark') { this.tone(240,.08,'sawtooth',.12); setTimeout(()=>this.tone(190,.09,'sawtooth',.1),80); }
+      else if (kind==='chirp') { this.tone(1180,.06,'sine',.1); setTimeout(()=>this.tone(1480,.07,'sine',.09),55); }
+      else if (kind==='hoot') { this.tone(360,.26,'sine',.12); setTimeout(()=>this.tone(310,.32,'sine',.1),180); }
+      else if (kind==='quack') { this.tone(420,.11,'square',.07); }
+      else if (kind==='ribbit') { this.tone(180,.09,'sawtooth',.08); setTimeout(()=>this.tone(220,.08,'sawtooth',.07),70); }
+      else if (kind==='eagle' || kind==='peacock') { this.tone(920,.22,'sawtooth',.06); setTimeout(()=>this.tone(1280,.18,'triangle',.07),120); }
+      else if (kind==='whale') { this.tone(135,.55,'sine',.12); }
+      else if (kind==='dragon') { this.perc('snare'); this.tone(160,.25,'sawtooth',.1); }
+      else if (kind==='splash') { this.perc('hihat'); this.tone(320,.14,'sine',.07); }
+      else if (kind==='purr') { this.tone(95,.28,'triangle',.08); }
+      else { this.tone(880,.18,'sine',.08); }
+    },
+<!-- ... existing code ... -->
+  /* ===== 280 INTERACTIVE UPDATES (#31–#280) ===== */
+  const UPD_CATS = ['Penthouse','Menagerie','Lore','Floors','Sky Island','Music','Band Hall','Graphics','Arcade','System'];
+  const V10_TITLES = [
+<!-- ... existing code ... -->
+  ];
+  const V11_TITLES = [
+    'Offscreen Backdrop Caching (60 FPS)','50+ Living Animated Canvas Animals','Critter Dex & Pet Sanctuary [A]',
+    '8 Adoptable Companion Pets','Toss Treat [F] Animal Steering AI','Bespoke Web Audio Animal SFX',
+    'Floating Heart Click Bursts','Hover Halos & Tooltips in Canvas','Royal Golden Peacock (Floor 77)',
+    'Fluffy Pomeranian & Eagle (Floor 77)','Pool Flamingo Float Duck (Floor 77)','Sky-Whale & Phoenix (Floor 03)',
+    'Marching Band Husky in Shako (Floor 10)','Trumpet Parrot & Chinchilla (Floor 10)','Baby Brass Dragon (Floor 14)',
+    'Spirit Deer & Crane (Floor 15)','Zero-G Astro-Cat (Floor 16)','Spectral Floating Corgi (Floor 17)',
+    'Traveler Golden Retriever (Floor 18)','Pink Flamingo & Dolphin (Floor 19)','Robo-Dog K-9 Unit (Floor 20)',
+    'Quantum Starlight Fox (Floor 00)','Glowing Jellyfish & Manta (B3)','Guard Dachshund (Floor 02)',
+    'Ginger Boiler Cat (B1)','Chill Yuzu Capybara (Floor 01)','Pixel Slime & Arcade Shiba (06)',
+    'Lunar White Rabbit (Floor 07)','Turbo Cheetah & Robo-Duck (08)','Pet Companion Bond XP & Leveling'
+  ];
+  const UPDATES = Array.from({ length: 280 }, (_, i) => {
+    const id = 31 + i;
+    const ver = id<=80?'v5.0':id<=130?'v7.0':id<=180?'v8.0':id<=230?'v9.0':id<=250?'v10.0':'v11.0';
+    const cat = UPD_CATS[i % UPD_CATS.length];
+    const title = ver === 'v11.0' ? V11_TITLES[(id - 251) % V11_TITLES.length] : ver === 'v10.0' ? V10_TITLES[(id - 231) % V10_TITLES.length] : `${cat} Enhancement (${ver} #${id})`;
+    const runs = [
+      ()=>openModal('dex'), ()=>goFloor('77'), ()=>toggleUV(), ()=>openModal('lore'), ()=>goFloor('16'),
+      ()=>goFloor('17'), ()=>goFloor('18'), ()=>goFloor('19'), ()=>goFloor('20'),
+      ()=>goFloor('03'), ()=>goFloor('10'), ()=>goFloor('09'), ()=>goFloor('B3'),
+      ()=>openModal('studio'), ()=>openModal('passport'), ()=>cycleTheme(), ()=>toggleZen()
+    ];
+    return { id, ver, cat, title, desc:`${ver} ${cat} feature inside Tower Zero.`, run:runs[i % runs.length] };
+  });
+
+  /* ===== CANVAS RESIZE ===== */
+  function resizeCanvas() {
+    const q = state.quality === 'turbo' ? 1 : state.quality === 'balanced' ? 1.5 : 2;
+    DPR = Math.min(window.devicePixelRatio || 1, q);
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = Math.floor(W * DPR); canvas.height = Math.floor(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    backdropCanvas.width = W; backdropCanvas.height = H;
+    cachedKey = '';
+  }
+
+  function paintStaticBackdrop(id) {
+    const b = backdropCtx;
+    b.clearRect(0, 0, W, H);
+    const floorGrads = {
+      'L':  ['#141928','#2a2330'], 'B3': ['#063554','#020a14'], 'B2': ['#111319','#1f2430'],
+      'B1': ['#2a140d','#110b09'], '01': ['#2d1b2e','#1e293b'], '02': ['#1e1b24','#0f172a'],
+      '04': ['#063b2a','#0b1914'], '05': ['#070f1e','#02060d'], '06': ['#1e0936','#090d1f'],
+      '07': ['#05081a','#161b33'], '08': ['#180b29','#061926'], '10': ['#2c150c','#140905'],
+      '12': ['#130b24','#0a1929'], '13': ['#042238','#0b1220'], '14': ['#2a1a12','#0f172a'],
+      '15': ['#040c1a','#04131c'], '17': ['#140821','#09040e'], '18': ['#0b1221','#1e293b'],
+      '19': ['#2e1065','#0891b2'], '20': ['#090c12','#1e293b'], '00': ['#030306','#090912']
+    };
+    const [c0, c1] = floorGrads[id] || ['#0c1222','#1e1b24'];
+    const g = b.createLinearGradient(0,0,0,H); g.addColorStop(0,c0); g.addColorStop(1,c1);
+    b.fillStyle = g; b.fillRect(0,0,W,H);
+
+    // Architectural framing lines & subtle floor tiles
+    b.strokeStyle = 'rgba(255,255,255,0.05)'; b.lineWidth = 1;
+    for (let x=0; x<W; x+=64) { b.beginPath(); b.moveTo(x,0); b.lineTo(x,H); b.stroke(); }
+    b.fillStyle = 'rgba(0,0,0,0.22)'; b.fillRect(0, H*0.76, W, H*0.24);
+    b.strokeStyle = 'rgba(212,175,55,0.18)'; b.lineWidth = 2;
+    b.beginPath(); b.moveTo(0, H*0.76); b.lineTo(W, H*0.76); b.stroke();
+  }
+<!-- ... existing code ... -->
+    // Global click ripples
+    for (let i=ripples.length-1;i>=0;i--) {
+<!-- ... existing code ... -->
+    }
+
+    // Dynamic v11.0 Living Animals, Treats & Hearts
+    for (let i=treats.length-1;i>=0;i--) {
+      const tr=treats[i]; tr.life-=0.002;
+      ctx.fillStyle='#facc15'; ctx.beginPath(); ctx.arc(tr.x,tr.y,6,0,Math.PI*2); ctx.fill();
+      ctx.strokeStyle='#ffffff'; ctx.lineWidth=1.5; ctx.stroke();
+      if (tr.life<=0) treats.splice(i,1);
+    }
+    for (const c of activeCritters) {
+      if (c.bounce > 0) c.bounce = Math.max(0, c.bounce - 0.04);
+      if (c.fan > 0) c.fan = Math.max(0, c.fan - 0.015);
+      // AI Steering toward treats or gentle patrol
+      if (treats.length) {
+        const tgt = treats[0], dx = tgt.x - c.x, dy = tgt.y - c.y, dist = Math.hypot(dx, dy);
+        if (dist > 14) { c.vx = lerp(c.vx, (dx/dist)*80, 0.06); c.vy = lerp(c.vy, (dy/dist)*60, 0.06); }
+        else { treats.shift(); c.bounce = 1; addHeart(c.x, c.y-16); AudioSys.animalSFX(c.sfx); }
+      } else {
+        c.vx += rnd(-0.6, 0.6); c.vy += rnd(-0.35, 0.35);
+        c.vx = clamp(c.vx, -28, 28); c.vy = clamp(c.vy, -14, 14);
+      }
+      c.x = clamp(c.x + c.vx*0.016, 48, W-48);
+      c.y = clamp(c.y + c.vy*0.016, 86, H-90);
+      if (Math.abs(c.vx) > 2) c.dir = c.vx > 0 ? 1 : -1;
+      drawCritter(c, t);
+    }
+    for (let i=hearts.length-1;i>=0;i--) {
+      const h=hearts[i]; h.y += h.vy*0.016; h.life -= 0.018;
+      ctx.globalAlpha = Math.max(0, h.life); ctx.fillStyle = h.col;
+      ctx.font = `bold ${Math.round(h.s)}px system-ui`; ctx.fillText('♥', h.x, h.y);
+      ctx.globalAlpha = 1; if (h.life <= 0) hearts.splice(i,1);
+    }
+  }
+<!-- ... existing code ... -->
+  function goFloor(id) {
+    if (id==='00' && !state.secret00) return toast('Floor 00 is locked! Crack the Penthouse Safe first.');
+    state.floor = id;
+    spawnFloorCritters(id);
+    if (id==='00') unlock('fl00');
+<!-- ... existing code ... -->
+  function syncHUD() {
+    const f = FLOORS.find(x=>x.id===state.floor)||FLOORS[0];
+    document.getElementById('hud-floor').textContent = `${f.code} · ${f.name}`;
+    document.getElementById('hud-coins').textContent = `◈ ${state.coins}`;
+    document.getElementById('hud-pet').textContent = `🐾 ${state.petName} Lv.${state.petLvl}`;
+    document.getElementById('hud-frags').textContent = `✦ ${state.frags.length}/7`;
+    document.getElementById('hud-badges').textContent = `${state.badges.length}/150`;
+    document.getElementById('mh-fl').textContent = f.code;
+  }
+<!-- ... existing code ... -->
+  function openModal(kind) {
+    const bg=document.getElementById('modal-bg'), ti=document.getElementById('modal-title'), bd=document.getElementById('modal-body');
+    bg.classList.add('open');
+
+    if (kind === 'dex') {
+      ti.textContent = `Critter Dex & Pet Sanctuary [A] — ${state.discoveredCritters.length} Discovered`;
+      const curPet = PETS.find(p => p.id === state.petId) || PETS[0];
+      bd.innerHTML = `
+        <div class="glass-soft" style="margin-bottom:10px;border-color:var(--cyan);">
+          <div class="row" style="justify-content:space-between;">
+            <strong>Active Companion: ${state.petName} (${curPet.name}) · Lv.${state.petLvl}</strong>
+            <span class="tag">Bond XP: ${state.petXP}/100</span>
+          </div>
+          <div class="row" style="margin-top:6px;">
+            <input class="input" id="pet-rn" value="${state.petName}" placeholder="Rename pet..." style="flex:1;" />
+            <button class="tbtn acc" id="pet-save">Rename</button>
+            <button class="tbtn ok" id="pet-feed">Feed Treat (+25 XP)</button>
+          </div>
+        </div>
+        <strong style="display:block;margin-bottom:5px;color:var(--accent-2);">Choose Companion Pet (Follows You Everywhere!)</strong>
+        <div class="grid-2" style="margin-bottom:10px;">
+          ${PETS.map(p=>`<div class="list-row ${state.petId===p.id?'done':''}"><div><strong>${p.name}</strong><div class="hint-chip">${p.desc}</div></div><button class="tbtn ${state.petId===p.id?'ok':'acc'}" data-adopt="${p.id}">${state.petId===p.id?'Active':'Adopt'}</button></div>`).join('')}
+        </div>
+        <strong style="display:block;margin-bottom:5px;color:var(--accent-2);">Discovered Floor Critters</strong>
+        <div class="grid-3">${state.discoveredCritters.length?state.discoveredCritters.map(n=>`<span class="pill gold">${n}</span>`).join(''):'<span class="hint-chip">Click animals inside any floor to discover them!</span>'}</div>`;
+      bd.querySelector('#pet-save').onclick=()=>{state.petName=(bd.querySelector('#pet-rn').value||'Pip').trim();save();syncHUD();spawnFloorCritters(state.floor);toast(`Renamed companion to ${state.petName}!`);};
+      bd.querySelector('#pet-feed').onclick=()=>{state.petXP+=25;if(state.petXP>=100){state.petXP-=100;state.petLvl++;toast(`${state.petName} leveled up to Lv.${state.petLvl}!`);}save();syncHUD();AudioSys.animalSFX(curPet.sfx);openModal('dex');};
+      bd.querySelectorAll('[data-adopt]').forEach(el=>el.onclick=()=>{state.petId=el.dataset.adopt;save();spawnFloorCritters(state.floor);syncHUD();openModal('dex');toast('Companion updated!');});
+      return;
+    }
+
+    if (kind === 'lore') {
+<!-- ... existing code ... -->
+    window.addEventListener('pointerup', e=>{
+      if(!isDragging) return; isDragging=false; if(e.target!==canvas||dragMoved) return;
+      const x=e.clientX, y=e.clientY;
+      // Check clicking living animals first!
+      for (const c of activeCritters) {
+        if (Math.hypot(c.x - x, c.y - y) < 34) {
+          c.bounce = 1; c.fan = 1;
+          AudioSys.animalSFX(c.sfx);
+          addHeart(c.x, c.y-18);
+          if (c.isPet) {
+            state.petXP += 10; if(state.petXP>=100){state.petXP-=100;state.petLvl++;toast(`${state.petName} reached Lv.${state.petLvl}!`);}
+            save(); syncHUD(); toast(`Petted ${c.n}! (+10 Bond XP)`);
+          } else {
+            if (!state.discoveredCritters.includes(c.n)) { state.discoveredCritters.push(c.n); addCoins(15, `Discovered ${c.n}!`); }
+            else { addCoins(3, c.n); }
+          }
+          return;
+        }
+      }
+      if(state.floor==='77') return launchFirework(x,y);
+<!-- ... existing code ... -->
+    document.getElementById('btn-up').onclick=()=>stepFloor(-1);
+    document.getElementById('btn-dn').onclick=()=>stepFloor(1);
+    document.getElementById('hud-pet').onclick=()=>openModal('dex');
+    document.getElementById('btn-treat').onclick=()=>{treats.push({x:rnd(W*0.25,W*0.75),y:rnd(H*0.35,H*0.72),life:1});toast('Tossed a treat! Nearby critters are rushing over!');};
+    document.getElementById('btn-uv').onclick=toggleUV;
+<!-- ... existing code ... -->
+      else if(e.key.toLowerCase()==='v') toggleUV();
+      else if(e.key.toLowerCase()==='a') openModal('dex');
+      else if(e.key.toLowerCase()==='f'){treats.push({x:mx,y:my,life:1});toast('Treat tossed!');}
+      else if(e.key.toLowerCase()==='l') openModal('lore');
+<!-- ... existing code ... -->
